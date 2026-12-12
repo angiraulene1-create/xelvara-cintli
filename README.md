@@ -1,4 +1,4 @@
-# TacoFlow CoDi · Hackatón México 2026
+# TacoFlow · Hackatón México 2026
 
 Cobro CoDi para puestos de comida. Crea la orden, genera un **QR CoDi único por pedido y monto** con la API de Pey, y confirma el pago automáticamente por **webhook** (con conciliación de respaldo). La cocina recibe el pedido al instante y el cliente sigue su estado en vivo.
 

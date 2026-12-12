@@ -55,7 +55,7 @@ async function peyFetch(endpoint, options = {}) {
 }
 
 function sanitizeConcept(s) {
-  return String(s || "TacoFlow CoDi").replace(/[\r\n]+/g, " ").trim().slice(0, 40) || "TacoFlow CoDi";
+  return String(s || "TacoFlow").replace(/[\r\n]+/g, " ").trim().slice(0, 40) || "TacoFlow";
 }
 
 // Reconciliation fallback: if the webhook is delayed or not configured, ask Pey
@@ -161,7 +161,7 @@ app.get("/api/health", (_req, res) => {
     apiBase,
     publicBaseUrl: publicBaseUrl || null,
     webhookPath: "/api/webhooks/pey",
-    app: "TacoFlow CoDi",
+    app: "TacoFlow",
   });
 });
 

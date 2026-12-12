@@ -1,7 +1,7 @@
-# Guion de demo (3 minutos) · TacoFlow CoDi
+# Guion de demo (3 minutos) · TacoFlow
 
 ## Mensaje clave (10s)
-"En un puesto de comida, cobrar y confirmar pagos manualmente causa filas y errores. TacoFlow CoDi cobra con Pey y confirma automáticamente por webhook."
+"En un puesto de comida, cobrar y confirmar pagos manualmente causa filas y errores. TacoFlow cobra con Pey y confirma automáticamente por webhook."
 
 ## Flujo en vivo
 1. **Crear orden (20s)**
