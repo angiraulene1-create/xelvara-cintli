@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: tacoflow-codi
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PEY_API_KEY
+        sync: false
+      - key: PEY_WEBHOOK_SECRET
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: ALLOW_DEMO_SIMULATION
+        value: "false"
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: tacoflow-data
+      mountPath: /data
+      sizeGB: 1

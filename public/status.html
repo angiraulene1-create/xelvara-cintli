@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estado de tu pedido · TacoFlow CoDi</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="bg"></div>
+    <main class="shell status-shell">
+      <header class="hero hero-compact">
+        <div>
+          <p class="eyebrow">TacoFlow CoDi · Seguimiento en tiempo real</p>
+          <h1>Tu pedido</h1>
+          <p class="lede">Paga con CoDi y sigue tu orden aquí. Cuando el pago se confirma, la cocina lo recibe automáticamente.</p>
+        </div>
+      </header>
+
+      <section class="card status-card" id="statusCard">
+        <div class="muted">Cargando pedido...</div>
+      </section>
+
+      <footer class="footer">
+        <span>TacoFlow CoDi · Hackatón México 2026</span>
+        <a href="/">Panel</a>
+      </footer>
+    </main>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const orderId = params.get('order');
+      const card = document.getElementById('statusCard');
+      function esc(s){ return String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
+      function fmtMxn(n){ return Number(n||0).toLocaleString('es-MX',{style:'currency',currency:'MXN'}); }
+      const labels = {paid:'Pago confirmado', prep:'En preparación', ready:'Listo para recoger', delivered:'Entregado'};
+      function isDone(o, step){
+        if(step==='paid') return o.status==='paid';
+        const map = {new:0, prep:1, ready:2, delivered:3};
+        const cur = map[o.fulfillmentStatus] ?? 0;
+        const need = {prep:1, ready:2, delivered:3}[step];
+        return o.status==='paid' && cur >= need;
+      }
+      function isCurrent(o, step){
+        if(o.status!=='paid') return false;
+        const fs = o.fulfillmentStatus || 'new';
+        return (step==='paid' && fs==='new') || (step==='prep' && fs==='prep') || (step==='ready' && fs==='ready') || (step==='delivered' && fs==='delivered');
+      }
+      async function load(){
+        if(!orderId){ card.innerHTML = '<p class="muted">Falta el parámetro <code>?order=...</code></p>'; return; }
+        try{
+          const r = await fetch('/api/public/orders/' + encodeURIComponent(orderId));
+          const o = await r.json();
+          if(!r.ok) throw new Error(o.error || 'No encontrado');
+          const progress = ['paid','prep','ready','delivered'].map(s => {
+            const done = isDone(o,s);
+            const current = isCurrent(o,s);
+            return `<div class="step ${done?'done':''} ${current?'current':''}"><div class="dot"></div><div class="step-label">${labels[s]}</div></div>`;
+          }).join('');
+          const qr = (o.status !== 'paid' && o.peyQrImage)
+            ? `<div class="status-qr"><img alt="QR CoDi" src="data:image/png;base64,${o.peyQrImage}"><div class="small muted">Escanea con tu app bancaria (CoDi)</div></div>`
+            : (o.status !== 'paid' ? `<div class="status-qr pending-pay"><div class="big-icon">⏳</div><div class="muted">El QR se mostrará aquí cuando la caja lo genere.</div></div>` : `<div class="status-qr paid-ok"><div class="big-icon">✅</div><div><strong>Pago confirmado</strong><div class="small muted">Tu orden fue enviada a cocina automáticamente.</div></div></div>`);
+          card.innerHTML = `
+            <div class="status-top">
+              <div>
+                <p class="eyebrow">Pedido</p>
+                <h2 class="status-item">${esc(o.item)}</h2>
+                <p class="muted">${esc(o.customerName)} · ${o.orderType === 'mesa' ? 'Mesa' : 'Pickup'} · ${fmtMxn(o.amount)}</p>
+                <p class="small muted">Concepto: ${esc(o.concept || '')}</p>
+              </div>
+              <div class="status-ticket">
+                <span class="muted small">Ticket</span>
+                <div class="ticket-code">${o.fulfillmentCode ? esc(o.fulfillmentCode) : '—'}</div>
+                <span class="badge ${o.status==='paid'?'paid':'pending'}">${o.status==='paid'?'Pagado':'Pendiente de pago'}</span>
+              </div>
+            </div>
+            <div class="status-grid">
+              ${qr}
+              <div class="status-progress-wrap">
+                <p class="k">Progreso</p>
+                <div class="progress">${progress}</div>
+                <p class="muted small" id="liveNote">${o.status==='paid' ? 'Pago confirmado por webhook de Pey. Sin conciliación manual.' : 'Esperando confirmación de pago CoDi. Esta pantalla se actualiza sola.'}</p>
+              </div>
+            </div>
+          `;
+        }catch(e){ card.innerHTML = `<p class="result err"><strong>Error:</strong> ${esc(e.message)}</p>`; }
+      }
+      load(); setInterval(load, 4000);
+    </script>
+  </body>
+</html>
