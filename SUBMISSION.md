@@ -35,7 +35,7 @@ Copia y pega estos textos en los campos del Portal. Ajusta la URL de demo y la d
 
 ## Instrucciones para probar (máx. 1000 palabras)
 
-**Demo pública:** `https://TU-DOMINIO`
+**Demo pública:** `https://tacoflow-production.up.railway.app`
 
 No requiere inicio de sesión.
 

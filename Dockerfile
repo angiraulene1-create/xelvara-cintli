@@ -11,9 +11,11 @@ RUN npm ci --omit=dev
 COPY . .
 
 # Carpeta persistente para SQLite (monta un volumen aquí en producción)
-RUN mkdir -p /data && chown -R node:node /app /data
-USER node
+RUN mkdir -p /data
 
+# Nota: el volumen de Railway se monta como root; para que SQLite pueda
+# escribir en /data el contenedor corre como root. Para producción real se
+# puede añadir un entrypoint que haga chown y baje privilegios.
 ENV DATA_DIR=/data
 ENV PORT=3000
 EXPOSE 3000

@@ -2,7 +2,7 @@
 
 Cobro CoDi para puestos de comida. Crea la orden, genera un **QR CoDi único por pedido y monto** con la API de Pey, y confirma el pago automáticamente por **webhook** (con conciliación de respaldo). La cocina recibe el pedido al instante y el cliente sigue su estado en vivo.
 
-> Demo: _agrega aquí tu URL pública_ · Video: _agrega aquí tu video de ≤3 min_
+> Demo: https://tacoflow-production.up.railway.app · Video: _agrega aquí tu video de ≤3 min_
 
 ## Problema
 
