@@ -8,3 +8,9 @@ data/*.db
 data/*.db-shm
 data/*.db-wal
 qr-prueba.png
+qr-*.png
+
+# Documentos internos y temporales de LibreOffice
+*.docx
+*.doc
+.~lock.*
