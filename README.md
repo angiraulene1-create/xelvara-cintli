@@ -2,7 +2,7 @@
 
 El proyecto adopta el nombre de la rama gastronómica propuesta **Xelvara Cintli** de IXTELAVAR; su subrama de cocina mexicana es **Xelvara Cocina**. El cliente arma su pedido desde un menú móvil y paga con CoDi; la pantalla de cocina solo recibe la orden cuando Pey confirma el cobro. El servidor calcula el total desde su propia carta, crea el QR, procesa el **webhook firmado**, concilia como respaldo y entrega al cliente un enlace de seguimiento.
 
-> Demo de caja: https://xelvara-cintli.up.railway.app · Menú cliente: https://xelvara-cintli.up.railway.app/menu.html · Video: _agrega aquí tu video de ≤3 min_
+> Demo de caja: https://xelvara-cintli.up.railway.app · Menú cliente: https://xelvara-cintli.up.railway.app/menu.html · Repo: https://github.com/angiraulene1-create/xelvara-cintli · Video: _agrega aquí tu video de ≤3 min_
 
 ## Problema
 

@@ -76,7 +76,7 @@ No requiere inicio de sesión.
 | GET | `/api/public/orders/:id` | Estado para el cliente |
 | GET | `/api/health` | Estado de configuración |
 
-**Repositorio:** `https://github.com/angiraulene1-create/tacoflow-codi`
+**Repositorio:** `https://github.com/angiraulene1-create/xelvara-cintli`
 
 ---
 
