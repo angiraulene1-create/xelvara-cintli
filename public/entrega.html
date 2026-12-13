@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#143c35" />
+    <title>Kit de entrega · Xelvara Cintli</title>
+    <style>
+      :root { --forest:#143c35; --lime:#d5f36a; --cream:#f7f3e9; --ink:#18312a; --muted:#66756b; --line:#ddd8c9; }
+      * { box-sizing: border-box; }
+      body { margin:0; padding:22px 14px 48px; background:var(--cream); color:var(--ink); font-family:"Avenir Next","Trebuchet MS","Segoe UI",sans-serif; line-height:1.5; }
+      main { width:min(860px,100%); margin:0 auto; display:grid; gap:16px; }
+      header { padding:22px; border-radius:20px; color:#f8f5eb; background:linear-gradient(120deg,#143c35,#1c5749 72%,#285b45); }
+      header p { margin:8px 0 0; color:#dce8d8; font-size:.9rem; }
+      h1 { margin:0; font-size:clamp(1.7rem,5vw,2.6rem); letter-spacing:-.04em; line-height:1; }
+      .eyebrow { margin:0 0 6px; color:var(--lime); font-size:.7rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+      .card { padding:20px; border:1px solid var(--line); border-radius:16px; background:#fffdf7; box-shadow:0 8px 26px rgba(28,48,38,.06); }
+      h2 { margin:0 0 12px; font-size:1.1rem; letter-spacing:-.02em; }
+      .row { display:grid; grid-template-columns:120px 1fr auto; gap:8px; align-items:center; margin-bottom:8px; }
+      .row span { color:var(--muted); font-size:.8rem; font-weight:700; }
+      .row code { padding:8px 10px; border-radius:8px; background:#f3f0e5; font-size:.78rem; overflow-wrap:anywhere; }
+      button { border:0; border-radius:8px; padding:8px 11px; color:#18312a; background:var(--lime); font:inherit; font-size:.78rem; font-weight:800; cursor:pointer; }
+      button.ghost { color:var(--forest); background:#eef3dd; }
+      button:active { transform:translateY(1px); }
+      label { display:grid; gap:6px; font-size:.8rem; font-weight:750; color:#354b3f; }
+      input { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:.85rem; }
+      textarea { width:100%; min-height:210px; padding:12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:#253d31; font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace; resize:vertical; }
+      .tools { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; flex-wrap:wrap; }
+      .count { color:var(--muted); font-size:.75rem; }
+      .count.bad { color:#b91c1c; font-weight:800; }
+      .note { margin:0; color:var(--muted); font-size:.82rem; }
+      .checklist { display:grid; gap:7px; margin:0; padding:0; list-style:none; font-size:.85rem; }
+      .checklist li::before { content:"☐ "; color:var(--muted); }
+      .toast { position:fixed; left:50%; bottom:18px; transform:translate(-50%,20px); padding:10px 14px; border-radius:10px; color:white; background:#173d34; font-size:.82rem; opacity:0; pointer-events:none; transition:.2s; }
+      .toast.visible { transform:translate(-50%,0); opacity:1; }
+      @media (max-width:560px){ .row { grid-template-columns:1fr auto; } .row span { grid-column:1 / -1; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Kit interno de entrega</p>
+        <h1>Xelvara Cintli</h1>
+        <p>Copia estos textos en <strong>pey.build/portal</strong>. Esta página no forma parte de la demo ni se enlaza desde ella.</p>
+      </header>
+
+      <section class="card">
+        <h2>1. Datos del proyecto</h2>
+        <div class="row"><span>Título</span><code id="vTitle">Xelvara Cintli</code><button data-copy="#vTitle">Copiar</button></div>
+        <div class="row"><span>product</span><code id="vProduct">https://xelvara-cintli.up.railway.app</code><button data-copy="#vProduct">Copiar</button></div>
+        <div class="row"><span>demo</span><code id="vDemo">https://xelvara-cintli.up.railway.app/menu.html</code><button data-copy="#vDemo">Copiar</button></div>
+        <div class="row"><span>Repo</span><code id="vRepo">https://github.com/angiraulene1-create/xelvara-cintli</code><button data-copy="#vRepo">Copiar</button></div>
+        <p class="note">Los dos campos de URL son obligatorios en el Portal. <strong>product</strong> es la app completa y <strong>demo</strong> el recorrido del cliente. El video y el repo también quedan escritos dentro de las instrucciones.</p>
+      </section>
+
+      <section class="card">
+        <h2>2. Video (pega tu enlace)</h2>
+        <label>Enlace de YouTube no listado, Drive o Vimeo
+          <input id="videoUrl" type="url" placeholder="https://..." />
+        </label>
+        <p class="note" style="margin-top:8px">Se guarda solo en este navegador y se inserta al copiar las instrucciones.</p>
+      </section>
+
+      <section class="card">
+        <h2>3. Descripción (máx. 500 palabras)</h2>
+        <textarea id="desc" readonly></textarea>
+        <div class="tools">
+          <span class="count" id="descCount"></span>
+          <button data-copy="#desc">Copiar descripción</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4. Instrucciones para probar (máx. 1000 palabras)</h2>
+        <textarea id="inst" readonly></textarea>
+        <div class="tools">
+          <span class="count" id="instCount"></span>
+          <button data-copy="#inst">Copiar instrucciones</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>5. Declaración de componentes</h2>
+        <textarea id="decl" readonly style="min-height:140px"></textarea>
+        <div class="tools">
+          <span class="count" id="declCount"></span>
+          <button data-copy="#decl">Copiar declaración</button>
+        </div>
+        <p class="note" style="margin-top:8px">Si el Portal no tiene un campo para esto, usa la versión corta que ya viene incluida al final de las instrucciones.</p>
+      </section>
+
+      <section class="card">
+        <h2>Antes de enviar</h2>
+        <ul class="checklist">
+          <li>Proyecto creado y equipo correcto.</li>
+          <li>Descripción pegada (máx. 500 palabras).</li>
+          <li>product y demo con URL que abre sin login.</li>
+          <li>Instrucciones pegadas con el enlace del video.</li>
+          <li>Integrantes revisados: ya no se pueden cambiar al cierre.</li>
+          <li>Botón “Enviar” del proyecto pulsado.</li>
+        </ul>
+      </section>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const desc = `Problema. En un puesto de comida, una persona toma el pedido, cobra y avisa a cocina desde el mismo celular. En hora pico eso provoca filas, errores y pedidos preparados sin pago confirmado. El cliente tampoco sabe si su pago llegó ni cuándo estará listo.
+
+Solución. Xelvara Cintli conecta menú, caja y cocina. El cliente arma su pedido en /menu.html; el servidor calcula el total con su carta autorizada (el navegador no envía el monto). La caja genera un Mensaje de Cobro CoDi con POST /codi/qr de la API de pey, con monto y concepto propios, o envía un push con POST /codi/pn. El cliente paga desde su app bancaria y recibe un enlace de seguimiento.
+
+Cuando pey confirma, el webhook /api/webhooks/pey valida la firma Standard Webhooks, asocia el cobro y verifica el importe antes de liberar la orden. Si el webhook tarda, la conciliación consulta GET /transaction/codi/qr/:id como respaldo. La orden pasa a pagada, recibe ticket XEL-XXXXX y aparece en /kitchen.html, donde se avanza new → prep → ready → delivered. La idempotencia por transactionId evita duplicados.
+
+Uso de la API de pey. La integración es funcional y en producción: crea cobros CoDi reales, reacciona a su resultado por webhook firmado y concilia por consulta. No usa simulaciones en la demo pública.
+
+Impacto. Menos filas, cero conciliación manual y cocina que solo trabaja con pagos confirmados. El cliente sigue su pedido sin instalar app.
+
+Ejecución. Node.js, Express y SQLite; frontend vanilla sin build; rate limiting, validación de monto y auditoría de eventos.`;
+
+      const instTemplate = `Demo: https://xelvara-cintli.up.railway.app
+Menú cliente: https://xelvara-cintli.up.railway.app/menu.html
+Cocina: https://xelvara-cintli.up.railway.app/kitchen.html
+Video (≤3 min): {{VIDEO}}
+Repo: https://github.com/angiraulene1-create/xelvara-cintli
+No requiere inicio de sesión.
+
+1. Abre el menú, agrega productos y elige recoger o mesa.
+2. Pulsa "Continuar al pago": se crea la orden y aparece el QR CoDi por el total exacto.
+3. Paga desde una app bancaria con CoDi activo (monto sugerido: $1 MXN).
+4. Al confirmarse verás el ticket XEL-XXXXX y el enlace de seguimiento; la orden pasa a caja.
+5. Abre Cocina y avanza: Empezar preparación → Marcar listo → Marcar entregado.
+
+Qué observar: QR único por orden y monto (no un QR fijo); confirmación por webhook firmado en /api/webhooks/pey con auditoría; conciliación de respaldo por consulta si el webhook tarda; idempotencia por transactionId; persistencia en SQLite.
+
+Notas: el QR vence en 10 min y la caja puede renovarlo. La demo pública tiene ALLOW_DEMO_SIMULATION=false, así que no hay simulaciones.
+
+Terceros: API de pey/CoDi (servicio del hackatón), Node.js, Express, SQLite (node:sqlite) y standardwebhooks (open source). El resto del código y la UI se desarrollaron durante el hackatón, con apoyo de herramientas de IA.`;
+
+      const decl = `Declaración de componentes previos y de terceros: la API de pey/CoDi es un servicio de terceros del hackatón; toda la integración (QR, push, webhook y conciliación) se construyó durante el Periodo de Construcción. Node.js, Express, SQLite (node:sqlite) y standardwebhooks son librerías open source usadas bajo sus licencias. El frontend vanilla y todo el código de la aplicación (backend, webhook, idempotencia, conciliación, UI de caja, menú, cocina y seguimiento) se desarrollaron para Xelvara Cintli durante el hackatón. Se usaron herramientas de IA como apoyo para desarrollo y redacción, conforme a la sección 9.3 de las Reglas. No se reutilizó código propietario previo ni se presenta como propio material de terceros.`;
+
+      const $ = (s) => document.querySelector(s);
+      const videoInput = $("#videoUrl");
+      const descEl = $("#desc");
+      const instEl = $("#inst");
+      const declEl = $("#decl");
+      const toast = $("#toast");
+      let toastTimer;
+
+      function instructions() {
+        const url = videoInput.value.trim() || "[PEGA AQUÍ EL ENLACE DEL VIDEO]";
+        return instTemplate.replace("{{VIDEO}}", url);
+      }
+      function counts() {
+        for (const [el, out] of [[descEl, "#descCount"], [instEl, "#instCount"], [declEl, "#declCount"]]) {
+          const n = el.value.length;
+          const node = $(out);
+          node.textContent = `${n} caracteres · ${n > 2000 ? "excede el límite del Portal (2000)" : "cabe en el Portal"}`;
+          node.classList.toggle("bad", n > 2000);
+        }
+      }
+      function refresh() {
+        descEl.value = desc;
+        instEl.value = instructions();
+        declEl.value = decl;
+        counts();
+      }
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("visible"), 1800);
+      }
+      async function copyText(text) {
+        try { await navigator.clipboard.writeText(text); showToast("Copiado"); }
+        catch {
+          const area = document.createElement("textarea");
+          area.value = text; document.body.appendChild(area); area.select();
+          document.execCommand("copy"); area.remove(); showToast("Copiado");
+        }
+      }
+      document.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-copy]");
+        if (!button) return;
+        const target = $(button.dataset.copy);
+        copyText(target.value ?? target.textContent);
+      });
+      videoInput.addEventListener("input", () => {
+        try { localStorage.setItem("xcVideoUrl", videoInput.value); } catch {}
+        instEl.value = instructions();
+        counts();
+      });
+      try { videoInput.value = localStorage.getItem("xcVideoUrl") || ""; } catch {}
+      refresh();
+    </script>
+  </body>
+</html>

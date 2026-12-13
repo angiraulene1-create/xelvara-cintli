@@ -1,6 +1,27 @@
 # Entrega en pey.build/portal · Xelvara Cintli
 
-Copia y pega estos textos en los campos del Portal. Ajusta la URL de demo y la del video cuando las tengas.
+Copia y pega estos textos en los campos del Portal. Ajusta la URL del video cuando la tengas.
+
+---
+
+## Campos reales del Portal
+
+El Portal tiene dos pasos y **no** tiene campos separados para descripción larga, video, repo ni declaración. La descripción va en el proyecto y el resto dentro de las instrucciones.
+
+**Paso 1 · Nuevo proyecto / Editar** (Título máx. 100 caracteres, Descripción máx. 2000):
+
+- **Título:** `Xelvara Cintli`
+- **Descripción:** el bloque “Descripción” de abajo (1 540 caracteres).
+
+**Paso 2 · Enviar proyecto** (solo tres campos):
+
+| Campo | Valor exacto |
+|---|---|
+| `product` | `https://xelvara-cintli.up.railway.app` |
+| `demo` | `https://xelvara-cintli.up.railway.app/menu.html` |
+| `Instrucciones para probarlo` (opcional) | el bloque “Instrucciones para el Portal” de abajo |
+
+Ambos campos de URL exigen `https://`. El video y el repositorio se escriben dentro de las instrucciones, porque el Portal no los pide por separado. Se puede **reenviar** mientras el hackatón siga abierto: envía ahora y reenvía cuando tengas el video.
 
 ---
 
@@ -12,57 +33,52 @@ El proyecto adopta el nombre de la rama gastronómica propuesta **Xelvara Cintli
 
 ---
 
-## Descripción (máx. 500 palabras)
+## Descripción (pegar en el proyecto; 1 540 caracteres)
 
-**Problema.** En un puesto, una persona puede tener que tomar el pedido, confirmar el pago y avisar a cocina desde el mismo celular. En hora pico, esos cambios de contexto pueden provocar esperas, pedidos duplicados o dudas sobre si el dinero llegó. El cliente tampoco suele tener un lugar claro donde consultar el avance.
+Problema. En un puesto de comida, una persona toma el pedido, cobra y avisa a cocina desde el mismo celular. En hora pico eso provoca filas, errores y pedidos preparados sin pago confirmado. El cliente tampoco sabe si su pago llegó ni cuándo estará listo.
 
-**Solución.** Xelvara Cintli conecta cliente, caja y cocina. En `/menu.html`, el cliente elige productos, cantidades y una nota. El total se calcula en el servidor desde la carta autorizada; el navegador no envía el importe a cobrar. Xelvara Cintli genera un **QR CoDi por el monto exacto** con `POST /codi/qr` de la API de pey; la caja también puede enviar un push con `POST /codi/pn`. El cliente paga desde su app bancaria y obtiene un enlace individual de seguimiento. Cuando pey confirma el pago, Xelvara Cintli valida la firma **Standard Webhooks**, asocia el evento con el cobro y verifica el monto antes de liberar la orden. Como respaldo, consulta a pey y concilia si el webhook tarda. La orden pagada aparece en `/kitchen.html`, una pantalla dedicada donde el equipo avanza la preparación con un toque.
+Solución. Xelvara Cintli conecta menú, caja y cocina. El cliente arma su pedido en /menu.html; el servidor calcula el total con su carta autorizada (el navegador no envía el monto). La caja genera un Mensaje de Cobro CoDi con POST /codi/qr de la API de pey, con monto y concepto propios, o envía un push con POST /codi/pn. El cliente paga desde su app bancaria y recibe un enlace de seguimiento.
 
-**Uso de la API de pey.** CoDi es parte central del checkout: Xelvara Cintli crea mensajes de cobro QR o push, muestra el QR al pagador y reacciona a los eventos de pago firmados. La conciliación consulta el estado de la transacción. El flujo debe probarse con una llave de producción y un pago real pequeño antes de evaluar la demo.
+Cuando pey confirma, el webhook /api/webhooks/pey valida la firma Standard Webhooks, asocia el cobro y verifica el importe antes de liberar la orden. Si el webhook tarda, la conciliación consulta GET /transaction/codi/qr/:id como respaldo. La orden pasa a pagada, recibe ticket XEL-XXXXX y aparece en /kitchen.html, donde se avanza new → prep → ready → delivered. La idempotencia por transactionId evita duplicados.
 
-**Impacto y originalidad.** Xelvara Cintli une pedido, cobro verificado y preparación para puestos y pequeños negocios de comida. El cliente no instala una app; cocina trabaja en una cola separada que recibe únicamente pagos confirmados por pey, con notas y etapa de preparación visibles. Cada avance también se refleja en el enlace de seguimiento del cliente. Así se reduce el cambio de contexto entre caja y cocina y se evita preparar pedidos basándose en comprobantes enviados por chat.
+Uso de la API de pey. La integración es funcional y en producción: crea cobros CoDi reales, reacciona a su resultado por webhook firmado y concilia por consulta. No usa simulaciones en la demo pública.
 
-**Ejecución.** Node.js, Express y SQLite; webhooks firmados, validación de monto, protección idempotente frente a reenvíos, conciliación de respaldo y una interfaz móvil sin proceso de compilación.
+Impacto. Menos filas, cero conciliación manual y cocina que solo trabaja con pagos confirmados. El cliente sigue su pedido sin instalar app.
+
+Ejecución. Node.js, Express y SQLite; frontend vanilla sin build; rate limiting, validación de monto y auditoría de eventos.
 
 ---
 
-## Instrucciones para probar (máx. 1000 palabras)
+## Instrucciones para el Portal (pegar en “Instrucciones para probarlo”)
 
-**Demo pública:** `https://xelvara-cintli.up.railway.app`
+> Reemplaza `{{VIDEO}}` por el enlace del video cuando lo tengas. Si aún no existe, envía el proyecto sin esa línea y reenvíalo después; el Portal permite reenviar hasta el cierre. Queda en ~1 300 caracteres.
 
-**Menú de cliente:** `https://xelvara-cintli.up.railway.app/menu.html`
-
-**Pantalla de cocina:** `https://xelvara-cintli.up.railway.app/kitchen.html`
-
+```
+Demo: https://xelvara-cintli.up.railway.app
+Menú cliente: https://xelvara-cintli.up.railway.app/menu.html
+Cocina: https://xelvara-cintli.up.railway.app/kitchen.html
+Video (≤3 min): {{VIDEO}}
+Repo: https://github.com/angiraulene1-create/xelvara-cintli
 No requiere inicio de sesión.
 
-1. Abre `/menu.html` o el enlace “Probar menú cliente” del panel.
-2. Agrega tacos y bebida al carrito, elige recoger o mesa, captura un nombre y una nota opcional.
-3. Pulsa **Continuar al pago**. Xelvara Cintli crea la orden, llama a Pey y muestra el QR CoDi por el total exacto.
-4. Escanea el QR desde una app bancaria con CoDi activo y paga el importe mostrado. La pantalla espera una confirmación de Pey; no uses una captura como confirmación de pago.
-5. Al confirmarse, el menú muestra el ticket y ofrece el enlace para seguir el pedido. En el panel de caja aparece la orden pagada.
-6. Abre `/kitchen.html` y avanza el ticket con **Empezar preparación → Marcar listo → Marcar entregado**; observa cómo cambia el seguimiento del cliente.
-7. Para comparar el flujo de caja, crea una orden manual desde la pantalla principal y genera su QR desde “Cobrar con Pey”.
+1. Abre el menú, agrega productos y elige recoger o mesa.
+2. Pulsa "Continuar al pago": se crea la orden y aparece el QR CoDi por el total exacto.
+3. Paga desde una app bancaria con CoDi activo (monto sugerido: $1 MXN).
+4. Al confirmarse verás el ticket XEL-XXXXX y el enlace de seguimiento; la orden pasa a caja.
+5. Abre Cocina y avanza: Empezar preparación → Marcar listo → Marcar entregado.
 
-**Qué observar (para el jurado):**
+Qué observar: QR único por orden y monto (no un QR fijo); confirmación por webhook firmado en /api/webhooks/pey con auditoría; conciliación de respaldo por consulta si el webhook tarda; idempotencia por transactionId; persistencia en SQLite.
 
-- El QR es **único por orden y monto**; no es un QR fijo de la tienda.
-- El flujo de cliente incluye selección de productos, cantidades, nota para cocina, cobro y seguimiento sin instalar una app.
-- La pantalla de cocina separa el trabajo operativo del panel de caja y solo muestra órdenes con pago confirmado.
-- La confirmación llega por **webhook** a `/api/webhooks/pey`; en la sección de auditoría se ve el evento, la firma y el resultado.
-- Si el webhook se retrasa, la **conciliación de respaldo** consulta a pey y confirma igual (endpoint `POST /api/orders/:id/sync`).
-- La **idempotencia** evita duplicar el cumplimiento si pey reenvía el evento.
-- Los datos persisten en SQLite (`DATA_DIR`).
+Notas: el QR vence en 10 min y la caja puede renovarlo. La demo pública tiene ALLOW_DEMO_SIMULATION=false, así que no hay simulaciones.
 
-**Notas para la prueba:**
+Terceros: API de pey/CoDi (servicio del hackatón), Node.js, Express, SQLite (node:sqlite) y standardwebhooks (open source). El resto del código y la UI se desarrollaron durante el hackatón, con apoyo de herramientas de IA.
+```
 
-- Usa un monto pequeño ($1.00 MXN) para que sea rápido.
-- Necesitas una cuenta bancaria con CoDi activo y saldo.
-- Si el pago no se refleja de inmediato, espera unos segundos: un webhook debería confirmarlo y la conciliación consulta a Pey con intervalos progresivos. También puedes pulsar **Actualizar**.
-- Para una prueba sin pagar (solo ensayo local), existe `ALLOW_DEMO_SIMULATION`; en la demo pública está desactivado para que el flujo sea real.
-- El QR expira en 10 minutos; si expira, la caja puede generar uno nuevo y la vista del cliente avisa que el anterior venció.
+Video y repositorio van aquí porque el Portal no tiene campos propios para ellos. La declaración de componentes queda en el párrafo “Terceros” de estas instrucciones.
 
-**Endpoints principales (para revisión técnica):**
+---
+
+## Anexo técnico (no pegar en el Portal)
 
 | Método | Ruta | Uso |
 |---|---|---|
@@ -75,8 +91,6 @@ No requiere inicio de sesión.
 | POST | `/api/orders/:id/sync` | Conciliar pago contra pey |
 | GET | `/api/public/orders/:id` | Estado para el cliente |
 | GET | `/api/health` | Estado de configuración |
-
-**Repositorio:** `https://github.com/angiraulene1-create/xelvara-cintli`
 
 ---
 
