@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#143c35" />
+    <title>Cocina · Xelvara Cintli</title>
+    <meta name="description" content="Cola de preparación en tiempo real para pedidos pagados." />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/kitchen.css" />
+  </head>
+  <body class="kitchen-page">
+    <div class="bg"></div>
+    <main class="kitchen-shell">
+      <header class="kitchen-header">
+        <div>
+          <p class="eyebrow">Xelvara Cintli · Cocina IXTELAVAR</p>
+          <h1>Comandas <span class="accent">pagadas</span></h1>
+          <p class="lede">Solo aparecen pedidos confirmados por Pey. La cola se actualiza automáticamente.</p>
+        </div>
+        <nav class="kitchen-nav" aria-label="Navegación principal">
+          <a class="link-btn" href="/">← Caja</a>
+          <a class="link-btn" href="/menu.html">Menú cliente ↗</a>
+        </nav>
+      </header>
+
+      <section class="kitchen-summary" aria-label="Resumen de cocina" aria-live="polite">
+        <div><strong id="activeCount">0</strong><span>en cocina</span></div>
+        <div><strong id="newCount">0</strong><span>por preparar</span></div>
+        <div><strong id="readyCount">0</strong><span>listos</span></div>
+        <div><strong id="deliveredCount">0</strong><span>entregados recientes</span></div>
+      </section>
+
+      <p class="kitchen-message" id="kitchenMessage" role="status">Conectando con la caja…</p>
+
+      <section class="kitchen-board" id="kitchenBoard" aria-label="Cola de preparación">
+        <div class="kitchen-lane" data-lane="new"><header><h2>Nuevos</h2><span id="laneNewCount">0</span></header><div class="lane-orders" id="laneNew"></div></div>
+        <div class="kitchen-lane" data-lane="prep"><header><h2>Preparando</h2><span id="lanePrepCount">0</span></header><div class="lane-orders" id="lanePrep"></div></div>
+        <div class="kitchen-lane" data-lane="ready"><header><h2>Listos</h2><span id="laneReadyCount">0</span></header><div class="lane-orders" id="laneReady"></div></div>
+      </section>
+
+      <footer class="kitchen-footer"><span>Conteo basado en los últimos pedidos disponibles en la caja.</span><span>Actualización automática · 4 segundos</span></footer>
+    </main>
+    <script src="/kitchen.js"></script>
+  </body>
+</html>

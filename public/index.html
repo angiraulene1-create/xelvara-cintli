@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TacoFlow · Hackatón México 2026</title>
-    <meta name="description" content="Cobro CoDi para puestos de comida: orden, QR/push Pey, confirmación automática por webhook y entrega." />
+    <title>Xelvara Cintli · Cobros para puestos</title>
+    <meta name="description" content="Xelvara Cintli conecta el menú, el cobro confirmado y la cocina para puestos de comida mexicana. Una solución de IXTELAVAR." />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -12,10 +12,12 @@
     <main class="shell">
       <header class="hero">
         <div>
-          <p class="eyebrow">Hackatón México 2026 · Caso real: puesto de comida</p>
-          <h1>TacoFlow <span class="accent">CoDi</span></h1>
-          <p class="lede">Cobra con CoDi, confirma por webhook y libera la orden automáticamente. Menos filas, cero conciliación manual, más ventas.</p>
+          <p class="eyebrow">IXTELAVAR S.A.S. · Xelvara Cintli · Gastronomía</p>
+          <h1>Xelvara <span class="accent">Cintli</span></h1>
+          <p class="lede">Pedidos y cobros para cocina mexicana. El cliente arma su pedido desde el menú; la cocina lo recibe cuando Pey confirma el pago.</p>
           <div class="hero-actions">
+            <a class="link-btn" href="/menu.html">Probar menú cliente ↗</a>
+            <a class="link-btn" href="/kitchen.html">Abrir cocina ↗</a>
             <div class="status" id="healthStatus">Comprobando configuración...</div>
             <button id="refreshBtn" class="ghost">Actualizar</button>
             <button id="seedBtn" class="ghost">Cargar demo</button>
@@ -24,15 +26,15 @@
         <div class="hero-stats">
           <div class="stat"><span class="stat-v" id="stTotal">0</span><span class="stat-l">Órdenes</span></div>
           <div class="stat"><span class="stat-v" id="stPaid">0</span><span class="stat-l">Pagadas</span></div>
-          <div class="stat"><span class="stat-v" id="stReady">0</span><span class="stat-l">Listas/entregadas</span></div>
+          <div class="stat"><span class="stat-v" id="stPaymentTime">—</span><span class="stat-l">Tiempo medio al pago</span></div>
           <div class="stat"><span class="stat-v" id="stRevenue">$0</span><span class="stat-l">Ingresos</span></div>
         </div>
       </header>
 
       <section class="impact card">
-        <div><span class="k">Problema</span><p>El puesto cobra, revisa capturas y confirma manualmente. Se pierden minutos por pedido y hay errores en horas pico.</p></div>
-        <div><span class="k">Solución</span><p>TacoFlow crea el cobro con la API de Pey y confirma el pago por webhook firmado. La cocina recibe la orden al instante.</p></div>
-        <div><span class="k">Impacto</span><p>Flujo comprobable de punta a punta: orden → cobro CoDi → pago real → confirmación automática → ticket.</p></div>
+        <div><span class="k">Problema</span><p>En horas pico, confirmar pagos y pasar pedidos entre celular, caja y cocina puede generar filas y errores.</p></div>
+        <div><span class="k">Solución</span><p>Xelvara Cintli crea el cobro con la API de Pey y confirma el pago por webhook firmado. La cocina recibe la orden al instante.</p></div>
+        <div><span class="k">Integridad del cobro</span><p>El servidor calcula el precio desde la carta autorizada y Pey confirma el importe antes de liberar la comanda a cocina.</p></div>
       </section>
 
       <section class="grid">
@@ -83,19 +85,19 @@
             </div>
             <div id="qrPreview" class="qr-preview"></div>
             <div id="chargeResult" class="result muted"></div>
-            <div class="demo-tools">
+            <div id="demoTools" class="demo-tools">
               <button id="simulateBtn" class="ghost danger-ghost">Simular webhook (ensayo)</button>
               <a id="customerLink" class="link-btn" href="#" target="_blank" rel="noreferrer">Vista cliente</a>
             </div>
-            <p class="muted small">El botón de simulación es solo para ensayo local. Para jurado: pago real + webhook real.</p>
+            <p id="demoNote" class="muted small">El botón de simulación es solo para ensayo local. Para jurado: pago real + webhook real.</p>
           </div>
         </article>
       </section>
 
       <section class="card">
         <div class="card-head">
-          <h2>3. Cocina / Entrega en tiempo real</h2>
-          <span class="pill">Confirmación automática por webhook</span>
+          <h2>3. Últimos pedidos</h2>
+          <span class="pill">Operación completa en <a href="/kitchen.html">pantalla de cocina ↗</a></span>
         </div>
         <div class="table-wrap">
           <table class="table">
@@ -111,23 +113,21 @@
           <pre id="eventsBox" class="log">Sin eventos aún.</pre>
         </article>
         <article class="card">
-          <div class="card-head"><h2>Guion para ganar (3 min)</h2><span class="pill">Jurados</span></div>
+          <div class="card-head"><h2>Un flujo claro de principio a fin</h2><span class="pill">Caja · cliente · cocina</span></div>
           <ol class="steps">
-            <li><strong>20s:</strong> Problema real en puestos de comida (confirmación manual, filas).</li>
-            <li><strong>20s:</strong> Crear orden en TacoFlow.</li>
-            <li><strong>35s:</strong> Generar QR CoDi con API de Pey.</li>
-            <li><strong>45s:</strong> Pagar en app bancaria (monto pequeño real).</li>
-            <li><strong>40s:</strong> Webhook confirma → ticket + cocina automática.</li>
-            <li><strong>20s:</strong> Técnica: firma, idempotencia, SQLite, escalable.</li>
+            <li><strong>La caja captura el pedido</strong> y el importe exacto.</li>
+            <li><strong>El cliente paga con CoDi</strong> usando un QR único generado con la API de Pey.</li>
+            <li><strong>La confirmación libera la preparación</strong> y crea el ticket de seguimiento.</li>
           </ol>
+          <p class="muted small">Cada orden conserva su estado y los eventos de pago para que el negocio pueda revisar qué ocurrió.</p>
           <div class="checklist">
-            <span>✅ QR real</span><span>✅ Webhook real</span><span>✅ Idempotencia</span><span>✅ Fulfillment</span>
+            <span>QR por pedido</span><span>Webhook firmado</span><span>Conciliación de respaldo</span><span>Ticket para cocina</span>
           </div>
         </article>
       </section>
 
       <footer class="footer">
-        <span>TacoFlow · Hackatón México 2026</span>
+        <span>Xelvara Cintli · Hackatón México 2026</span>
         <a href="https://docs.pey.mx/" target="_blank" rel="noreferrer">Docs Pey</a>
         <a href="https://hackatonmexico.com/reglas" target="_blank" rel="noreferrer">Reglas</a>
       </footer>

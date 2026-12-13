@@ -1,8 +1,8 @@
-# TacoFlow · Hackatón México 2026
+# Xelvara Cintli · Hackatón México 2026
 
-Cobro CoDi para puestos de comida. Crea la orden, genera un **QR CoDi único por pedido y monto** con la API de Pey, y confirma el pago automáticamente por **webhook** (con conciliación de respaldo). La cocina recibe el pedido al instante y el cliente sigue su estado en vivo.
+El proyecto adopta el nombre de la rama gastronómica propuesta **Xelvara Cintli** de IXTELAVAR; su subrama de cocina mexicana es **Xelvara Cocina**. El cliente arma su pedido desde un menú móvil y paga con CoDi; la pantalla de cocina solo recibe la orden cuando Pey confirma el cobro. El servidor calcula el total desde su propia carta, crea el QR, procesa el **webhook firmado**, concilia como respaldo y entrega al cliente un enlace de seguimiento.
 
-> Demo: https://tacoflow-production.up.railway.app · Video: _agrega aquí tu video de ≤3 min_
+> Demo de caja: https://xelvara-cintli.up.railway.app · Menú cliente: https://xelvara-cintli.up.railway.app/menu.html · Video: _agrega aquí tu video de ≤3 min_
 
 ## Problema
 
@@ -10,22 +10,27 @@ En un puesto de comida, cobrar y confirmar pagos es manual: el cajero revisa not
 
 ## Solución
 
-1. La caja crea la orden (cliente, pedido, monto).
-2. Se genera un **QR CoDi único** con Pey (`POST /codi/qr`) o un push (`POST /codi/pn`).
-3. El cliente paga desde su app bancaria.
-4. Pey notifica al webhook (`/api/webhooks/pey`) y se verifica la firma Standard Webhooks.
-5. La orden pasa a **pagada**, se genera ticket `TACO-XXXXX` y entra a cocina.
-6. El cliente ve el progreso en `/status.html?order=...`.
+1. El cliente abre `/menu.html`, elige productos y arma su pedido desde el celular.
+2. Xelvara Cintli guarda el pedido y genera un **QR CoDi por el monto exacto** con Pey (`POST /codi/qr`). Caja también puede enviar un push (`POST /codi/pn`).
+3. El cliente paga desde su app bancaria y puede copiar un enlace para volver al seguimiento.
+4. Pey notifica al webhook (`/api/webhooks/pey`); Xelvara Cintli verifica Standard Webhooks, el identificador del cobro y el monto.
+5. La orden pasa a **pagada**, recibe ticket `XEL-XXXXX` y aparece en la pantalla de cocina `/kitchen.html`.
+6. El cliente sigue el estado desde `/status.html?order=...`.
 
 ## Por qué destaca
 
 - **Integración Pey real** en producción: QR y push CoDi.
-- **Webhook funcional** con firma + **idempotencia** por `transactionId`.
-- **Conciliación de respaldo**: si el webhook tarda, el servidor consulta a Pey cada 5 s y confirma igual.
-- **QR único por pedido**: monto y concepto propios; se reutiliza mientras esté vigente y se renueva al expirar.
+- **Webhook firmado obligatorio** antes de aceptar una confirmación; idempotencia por `transactionId` y verificación del importe esperado.
+- **Ritmo de solicitudes acotado** en rutas de cobro y conciliación progresiva para evitar llamadas repetidas a la API.
+- **Conciliación de respaldo**: si el webhook tarda, el servidor consulta el estado con reintentos progresivos para cuidar el límite de llamadas de la API.
+- **QR único por pedido**: monto y concepto propios; vence en 10 minutos y se renueva desde caja para evitar dejar cobros abiertos.
 - **Persistencia** en SQLite con auditoría de eventos (sin servicios externos).
-- **Caso claro y demostrable** en 3 minutos, con impacto medible (menos filas y cero conciliación manual).
+- **Caso claro y demostrable** en 3 minutos, diseñado para reducir la revisión manual de pagos durante horas pico.
+- **Menú de cliente listo para probar**: carta, carrito, notas a cocina, QR real y seguimiento en el mismo recorrido móvil.
+- **Importe calculado en el servidor**: el checkout envía productos y cantidades; el backend usa su carta autorizada para calcular el total del QR.
+- **Impacto visible en datos**: tiempo medio observado entre crear la orden y confirmar su pago, calculado desde SQLite.
 - **Operación completa**: estados de cocina `new → prep → ready → delivered`.
+- **Pantalla de cocina dedicada**: cola por etapa, pedidos nuevos al frente, notas visibles y avance del ticket con un toque.
 
 ## Arquitectura
 
@@ -61,19 +66,19 @@ npm run dev
 
 Abre `http://localhost:3000`.
 
-Para ensayar sin pagar: `ALLOW_DEMO_SIMULATION=true` y usa “Cargar demo” / “Simular webhook”. Para la demo real y el jurado: `false`.
+Para ensayar sin pagar: `ALLOW_DEMO_SIMULATION=true` y usa “Cargar demo” / “Simular webhook”. Para la demo real y el jurado: `false`, con `PEY_WEBHOOK_SECRET` configurado.
 
 ## Variables de entorno
 
 | Variable | Requerida | Descripción |
 |---|---|---|
 | `PEY_API_KEY` | Sí | API key con CoDi habilitado |
-| `PEY_WEBHOOK_SECRET` | Recomendada | Secreto para verificar la firma del webhook |
+| `PEY_WEBHOOK_SECRET` | Sí, para pagos | Secreto requerido para verificar el webhook; sin él, el webhook no libera órdenes |
 | `PEY_API_BASE` | No | Default `https://api.pey.mx` |
 | `PORT` | No | Default `3000` (los hosts lo inyectan) |
-| `PUBLIC_BASE_URL` | Recomendada | URL pública, ej. `https://tacoflow.up.railway.app` |
+| `PUBLIC_BASE_URL` | Recomendada | URL pública, ej. `https://xelvara-cintli.up.railway.app` |
 | `DATA_DIR` | En producción | Carpeta del volumen para SQLite, ej. `/data` |
-| `PEY_SYNC_INTERVAL_MS` | No | Frecuencia de conciliación de respaldo (default 5000) |
+| `PEY_SYNC_INTERVAL_MS` | No | Frecuencia con que se revisa la agenda de conciliación (default 5000); cada pedido usa reintentos progresivos |
 | `ALLOW_DEMO_SIMULATION` | No | `true` solo en ensayo local; `false` en público |
 
 ## Publicar en producción
@@ -120,15 +125,15 @@ railway domain
 ### Opción C — Docker en cualquier VPS
 
 ```bash
-docker build -t tacoflow-codi .
-docker run -d --name tacoflow \
+docker build -t xelvara-cintli .
+docker run -d --name xelvara-cintli \
   -p 3000:3000 \
-  -v tacoflow-data:/data \
+  -v xelvara-cintli-data:/data \
   -e PEY_API_KEY=sk_live_... \
   -e PEY_WEBHOOK_SECRET=whsec_... \
   -e PUBLIC_BASE_URL=https://TU-DOMINIO \
   -e ALLOW_DEMO_SIMULATION=false \
-  tacoflow-codi
+  xelvara-cintli
 ```
 
 Pon Nginx/Caddy enfrente con HTTPS y apunta el webhook a `https://TU-DOMINIO/api/webhooks/pey`.
@@ -146,6 +151,10 @@ Copia la URL `https://...trycloudflare.com`, ponla en `PUBLIC_BASE_URL` y en el 
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/health` | Estado y configuración |
+| GET | `/menu.html` | Menú y checkout del cliente |
+| GET | `/kitchen.html` | Pantalla de cocina en tiempo real |
+| GET | `/api/public/menu` | Carta vigente y precios del servidor |
+| POST | `/api/public/orders` | Crear pedido desde producto y cantidades de la carta |
 | GET | `/api/stats` | Métricas |
 | GET | `/api/orders` | Órdenes, eventos y stats |
 | POST | `/api/orders` | Crear orden |
@@ -165,7 +174,7 @@ Copia la URL `https://...trycloudflare.com`, ponla en `PUBLIC_BASE_URL` y en el 
 2. **20s — Crear orden:** “2 tacos al pastor + agua”, $1.00, cliente Ana.
 3. **35s — Cobrar con Pey:** generar QR CoDi real desde la app.
 4. **45s — Pago real:** pagar desde la app bancaria.
-5. **40s — Magia:** llega el webhook, la orden pasa a pagada, aparece ticket `TACO-XXXXX` y cocina avanza.
+5. **40s — Magia:** llega el webhook, la orden pasa a pagada, aparece ticket `XEL-XXXXX` y entra a `/kitchen.html`.
 6. **20s — Técnico:** firma Standard Webhooks, idempotencia, conciliación de respaldo, SQLite.
 
 ## Checklist para entrega

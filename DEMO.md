@@ -1,27 +1,26 @@
-# Guion de demo (3 minutos) · TacoFlow
+# Guion de demo (3 minutos) · Xelvara Cintli
 
 ## Mensaje clave (10s)
-"En un puesto de comida, cobrar y confirmar pagos manualmente causa filas y errores. TacoFlow cobra con Pey y confirma automáticamente por webhook."
+"En un puesto de comida, cobrar y confirmar pagos manualmente causa filas y errores. Xelvara Cintli cobra con Pey y confirma automáticamente por webhook."
 
 ## Flujo en vivo
-1. **Crear orden (20s)**
-   - Cliente: Ana
-   - Pedido: 2 tacos al pastor + agua
-   - Monto: $1.00 MXN (recomendado para demo real rápida)
-2. **Generar cobro (25s)**
-   - Clic en "Generar QR CoDi" (API real de Pey: `POST /codi/qr`)
-   - Mostrar QR en pantalla.
+1. **Armar el pedido (20s)**
+   - Abrir `/menu.html`, agregar dos tacos y una bebida.
+   - Capturar nombre, modalidad y una nota para cocina.
+2. **Crear el cobro (25s)**
+   - Pulsar "Continuar al pago".
+   - Mostrar el total y el QR CoDi real creado con Pey (`POST /codi/qr`).
 3. **Pagar (45s)**
    - Escanear/pagar desde app bancaria con CoDi.
-4. **Confirmación automática (35s)**
+4. **Confirmación y entrega (35s)**
    - Pey envía webhook a `/api/webhooks/pey`
    - La orden cambia a **pagada**
-   - Se genera ticket `TACO-XXXXX`
-   - Cocina avanza (prep/ready/entregado)
+   - Se genera ticket `XEL-XXXXX`
+   - Abrir `/kitchen.html`; cocina avanza (preparación/listo/entregado) y cliente ve el cambio en seguimiento
 5. **Cierre técnico (15s)**
-   - Firma Standard Webhooks (cuando `PEY_WEBHOOK_SECRET` está configurado)
+   - Firma Standard Webhooks obligatoria (`PEY_WEBHOOK_SECRET`)
    - Idempotencia por `transactionId` (no duplica cumplimiento)
-   - SQLite con auditoría de eventos
+   - Validación de monto, límites de solicitudes y auditoría de eventos en SQLite
 
 ## Qué mostrar si falla el pago en vivo
 - Abrir "Vista cliente" para mostrar tracking.
@@ -33,3 +32,5 @@
 - [ ] `PEY_WEBHOOK_SECRET` configurado
 - [ ] Monto pequeño ($0.01-$1.00)
 - [ ] URL pública funcionando
+
+El menú público `/menu.html` usa el backend real. No uses la simulación local para representar un pago real; si el pago no puede completarse en vivo, explica la incidencia y vuelve a grabar cuando el flujo esté disponible.

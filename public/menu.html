@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#143c35" />
+    <title>La Esquina · Xelvara Cintli</title>
+    <meta name="description" content="Pide tus tacos, paga con CoDi y sigue tu pedido con Xelvara Cintli." />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/menu.css" />
+  </head>
+  <body class="menu-page">
+    <main class="menu-shell">
+      <header class="menu-hero">
+        <a class="menu-brand" href="/" aria-label="Xelvara Cintli de IXTELAVAR, panel del puesto"><span class="brand-mark">XC</span> Xelvara Cintli</a>
+        <div class="menu-hero-copy">
+          <p class="eyebrow">Menú demostrativo · Rama gastronómica IXTELAVAR</p>
+          <h1>La Esquina</h1>
+          <p>Buen taco. Buen barrio. Pide aquí, paga directo desde tu banco con CoDi y recoge sin hacer fila.</p>
+          <div class="menu-proof"><span>● Hecho al momento</span><span>● Pago directo con CoDi</span></div>
+        </div>
+        <div class="menu-stamp" aria-hidden="true">ANTOJITOS<br /><strong>DE BARRIO</strong></div>
+      </header>
+
+      <section class="menu-content">
+        <div class="menu-heading">
+          <div><p class="eyebrow">La carta</p><h2>¿Qué se te antoja?</h2></div>
+          <span class="menu-open"><i></i> Ordena ahora</span>
+        </div>
+        <div id="menuGrid" class="menu-grid" aria-live="polite"></div>
+
+        <section class="checkout-card" aria-labelledby="checkoutTitle">
+          <div class="checkout-title"><div><p class="eyebrow">Tu pedido</p><h2 id="checkoutTitle">Listo para ordenar</h2></div><span id="cartCount" class="cart-count">0</span></div>
+          <div id="cartItems" class="cart-items" aria-live="polite"><p class="cart-empty">Agrega algo rico de la carta.</p></div>
+          <div class="cart-total"><span>Total</span><strong id="cartTotal">$0.00</strong></div>
+          <form id="checkoutForm" class="checkout-form">
+            <label>¿A nombre de quién?<input name="customerName" required minlength="2" maxlength="80" autocomplete="name" placeholder="Tu nombre" /></label>
+            <label>¿Cómo lo recibes?
+              <select name="orderType"><option value="pickup">Para recoger</option><option value="mesa">En mesa</option></select>
+            </label>
+            <label>Nota para cocina <span class="optional">Opcional</span><input name="notes" maxlength="120" placeholder="Ej. sin cebolla" /></label>
+            <button id="checkoutButton" type="submit" disabled>Continuar al pago <span>→</span></button>
+            <p class="checkout-terms">El pago se procesa con CoDi a través de Pey. No guardamos datos bancarios.</p>
+          </form>
+        </section>
+      </section>
+
+      <footer class="menu-footer"><span>Una solución de <a href="/">IXTELAVAR · Xelvara Cintli</a></span><span>Pago CoDi · directo desde tu banco</span></footer>
+    </main>
+
+    <dialog id="paymentDialog" class="payment-dialog" aria-labelledby="paymentTitle">
+      <form method="dialog" class="dialog-close"><button class="close-button" aria-label="Cerrar">×</button></form>
+      <div id="paymentContent" class="payment-content">
+        <div class="loading-mark">X</div><p class="eyebrow">Un momento</p><h2 id="paymentTitle">Preparando tu cobro</h2><p>Estamos creando un QR único para este pedido.</p><div class="loader" aria-label="Cargando"></div>
+      </div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/menu.js"></script>
+  </body>
+</html>

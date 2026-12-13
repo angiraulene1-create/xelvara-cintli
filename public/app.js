@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const healthStatus = $("healthStatus");
-const statsEls = { total: $("stTotal"), paid: $("stPaid"), ready: $("stReady"), revenue: $("stRevenue") };
+const statsEls = { total: $("stTotal"), paid: $("stPaid"), paymentTime: $("stPaymentTime"), revenue: $("stRevenue") };
 const ordersBody = $("ordersBody");
 const eventsBox = $("eventsBox");
 const orderForm = $("orderForm");
@@ -12,6 +12,7 @@ const pushForm = $("pushForm");
 const qrPreview = $("qrPreview");
 const chargeResult = $("chargeResult");
 const simulateBtn = $("simulateBtn");
+const demoNote = $("demoNote");
 const refreshBtn = $("refreshBtn");
 const seedBtn = $("seedBtn");
 const customerLink = $("customerLink");
@@ -35,11 +36,16 @@ function flash(msg) { chargeResult.className = "result"; chargeResult.innerHTML 
 async function loadHealth() {
   try {
     const h = await api("/api/health");
-    healthStatus.className = "status " + (h.hasApiKey ? "ok" : "bad");
+    healthStatus.className = "status " + (h.hasApiKey && h.hasWebhookSecret ? "ok" : "bad");
     const parts = [];
     parts.push(h.hasApiKey ? "Pey API lista" : "Falta PEY_API_KEY");
-    parts.push(h.hasWebhookSecret ? "webhook firmado" : "webhook sin firma");
+    parts.push(h.hasWebhookSecret ? "webhook verificado" : "Configura la firma del webhook");
     healthStatus.textContent = parts.join(" · ");
+    // En producción (ALLOW_DEMO_SIMULATION=false) no mostramos herramientas de ensayo.
+    const demoEnabled = h.demoSimulation === true;
+    seedBtn.classList.toggle("hidden", !demoEnabled);
+    simulateBtn.classList.toggle("hidden", !demoEnabled);
+    if (demoNote) demoNote.classList.toggle("hidden", !demoEnabled);
   } catch (e) { healthStatus.className = "status bad"; healthStatus.textContent = e.message; }
 }
 
@@ -47,7 +53,8 @@ function renderStats() {
   const s = state.stats || {};
   statsEls.total.textContent = s.totalOrders ?? 0;
   statsEls.paid.textContent = s.paidOrders ?? 0;
-  statsEls.ready.textContent = s.readyOrders ?? 0;
+  const seconds = s.averagePaymentSeconds;
+  statsEls.paymentTime.textContent = seconds == null ? "—" : seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min`;
   statsEls.revenue.textContent = fmtMxn(s.revenueMxn ?? 0);
 }
 
@@ -94,7 +101,8 @@ function renderEvents() {
   if (!state.events.length) { eventsBox.textContent = "Sin eventos aún. Cuando Pey confirme un pago, aparecerá aquí."; return; }
   const lines = state.events.map(ev => {
     const p = ev.payload || {};
-    return `[${fmtDate(ev.receivedAt)}] ${ev.processingStatus.toUpperCase()} ${ev.eventType || ''}\n  tx:${p.transactionId || '-'} qr:${p.codiQrId || '-'} monto:${p.amount ?? '-'}\n  ${ev.note || ''}${ev.signatureValid ? ' (firma OK)' : ' (sin firma/ensayo)'}`;
+    const verification = ev.signatureValid ? " (firma OK)" : ev.note?.startsWith("Conciliación") ? " (consulta directa a Pey)" : " (sin firma/ensayo)";
+    return `[${fmtDate(ev.receivedAt)}] ${ev.processingStatus.toUpperCase()} ${ev.eventType || ''}\n  tx:${p.transactionId || '-'} qr:${p.codiQrId || '-'} monto:${p.amount ?? '-'}\n  ${ev.note || ''}${verification}`;
   });
   eventsBox.textContent = lines.join("\n\n");
 }
@@ -109,12 +117,16 @@ function renderCharge() {
   }
   selectedOrderPill.textContent = `${o.item} · ${fmtMxn(o.amount)}`;
   chargeBox.classList.add("hidden"); chargeActions.classList.remove("hidden");
-  qrPreview.innerHTML = o.peyQrImage ? `<div class="qr-wrap"><img alt="QR CoDi" src="data:image/png;base64,${o.peyQrImage}"><div class="small muted qr-cap">Escanea con tu app bancaria (CoDi)</div></div>` : "";
+  const qrExpired = Boolean(o.qrExpiresAt && Date.now() >= o.qrExpiresAt);
+  qrPreview.innerHTML = o.peyQrImage && !qrExpired ? `<div class="qr-wrap"><img alt="QR CoDi" src="data:image/png;base64,${esc(o.peyQrImage)}"><div class="small muted qr-cap">Escanea con tu app bancaria (CoDi)</div></div>` : "";
   customerLink.href = `/status.html?order=${encodeURIComponent(o.id)}`;
 
   if (o.status === "paid") {
     chargeResult.className = "result paid";
-    chargeResult.innerHTML = `<strong>✅ Pago confirmado.</strong> Ticket: <code>${esc(o.fulfillmentCode || "-")}</code><div class="small muted">Confirmado por webhook. La cocina ya puede preparar/entregar.</div>`;
+    chargeResult.innerHTML = `<strong>✅ Pago confirmado.</strong> Ticket: <code>${esc(o.fulfillmentCode || "-")}</code><div class="small muted">La cocina ya puede preparar/entregar.</div>`;
+  } else if (qrExpired) {
+    chargeResult.className = "result waiting";
+    chargeResult.innerHTML = `<strong>El QR venció.</strong><div class="small muted">Genera otro antes de cobrar al cliente.</div>`;
   } else if (o.peyQrId || o.peyTransactionId) {
     chargeResult.className = "result waiting";
     chargeResult.innerHTML = `<strong>⏳ Esperando pago...</strong><div class="small muted">Cobro ${esc(o.paymentKind || "CoDi")} creado en Pey. Cuando el cliente pague, el webhook confirmará automáticamente.</div><div class="small">QR: <code>${esc(o.peyQrId || "-")}</code> · Tx: <code>${esc(o.peyTransactionId || "-")}</code></div>`;
@@ -123,6 +135,7 @@ function renderCharge() {
     chargeResult.textContent = "Orden lista. Genera un QR o envía un push CoDi.";
   }
   createQrBtn.disabled = o.status === "paid";
+  createQrBtn.textContent = qrExpired ? "Renovar QR CoDi" : o.peyQrId ? "Mostrar QR CoDi" : "Generar QR CoDi";
   pushForm.querySelector("button").disabled = o.status === "paid";
 }
 

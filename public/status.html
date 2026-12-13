@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Estado de tu pedido · TacoFlow</title>
+    <title>Seguimiento de tu pedido · Xelvara Cintli</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -11,7 +11,7 @@
     <main class="shell status-shell">
       <header class="hero hero-compact">
         <div>
-          <p class="eyebrow">TacoFlow · Seguimiento en tiempo real</p>
+          <p class="eyebrow">Xelvara Cintli · Cocina mexicana · IXTELAVAR</p>
           <h1>Tu pedido</h1>
           <p class="lede">Paga con CoDi y sigue tu orden aquí. Cuando el pago se confirma, la cocina lo recibe automáticamente.</p>
         </div>
@@ -22,7 +22,7 @@
       </section>
 
       <footer class="footer">
-        <span>TacoFlow · Hackatón México 2026</span>
+        <span>Xelvara Cintli · Hackatón México 2026</span>
         <a href="/">Panel</a>
       </footer>
     </main>
@@ -56,9 +56,10 @@
             const current = isCurrent(o,s);
             return `<div class="step ${done?'done':''} ${current?'current':''}"><div class="dot"></div><div class="step-label">${labels[s]}</div></div>`;
           }).join('');
-          const qr = (o.status !== 'paid' && o.peyQrImage)
-            ? `<div class="status-qr"><img alt="QR CoDi" src="data:image/png;base64,${o.peyQrImage}"><div class="small muted">Escanea con tu app bancaria (CoDi)</div></div>`
-            : (o.status !== 'paid' ? `<div class="status-qr pending-pay"><div class="big-icon">⏳</div><div class="muted">El QR se mostrará aquí cuando la caja lo genere.</div></div>` : `<div class="status-qr paid-ok"><div class="big-icon">✅</div><div><strong>Pago confirmado</strong><div class="small muted">Tu orden fue enviada a cocina automáticamente.</div></div></div>`);
+          const qrExpired = Boolean(o.qrExpiresAt && Date.now() >= o.qrExpiresAt);
+          const qr = (o.status !== 'paid' && o.peyQrImage && !qrExpired)
+            ? `<div class="status-qr"><img alt="QR CoDi" src="data:image/png;base64,${esc(o.peyQrImage)}"><div class="small muted">Escanea con tu app bancaria (CoDi)</div></div>`
+            : (o.status !== 'paid' ? `<div class="status-qr pending-pay"><div class="big-icon">${qrExpired ? '⌛' : '⏳'}</div><div class="muted">${qrExpired ? 'Este QR venció. Pide a la caja que genere uno nuevo.' : 'El QR se mostrará aquí cuando la caja lo genere.'}</div></div>` : `<div class="status-qr paid-ok"><div class="big-icon">✅</div><div><strong>Pago confirmado</strong><div class="small muted">Tu orden fue enviada a cocina automáticamente.</div></div></div>`);
           card.innerHTML = `
             <div class="status-top">
               <div>
@@ -78,7 +79,7 @@
               <div class="status-progress-wrap">
                 <p class="k">Progreso</p>
                 <div class="progress">${progress}</div>
-                <p class="muted small" id="liveNote">${o.status==='paid' ? 'Pago confirmado por webhook de Pey. Sin conciliación manual.' : 'Esperando confirmación de pago CoDi. Esta pantalla se actualiza sola.'}</p>
+                <p class="muted small" id="liveNote">${o.status==='paid' ? 'Pey confirmó el pago. La cocina ya recibió el pedido.' : 'Esperando confirmación de pago CoDi. Esta pantalla se actualiza sola.'}</p>
               </div>
             </div>
           `;
